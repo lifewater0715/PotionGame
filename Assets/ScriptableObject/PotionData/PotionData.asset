@@ -14,8 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PotionData
   RandData: {fileID: 11400000, guid: 72ffba94afe5b9e4a9a9c0b5cd614d23, type: 2}
   PotionName: "\uD56B\uC2DD\uC2A4"
-  PotionInfo: "\uC804\uC124\uC758 \uAC01\uC131\uC7AC"
-  PotionRear: "\uC77C\uBC18"
+  PotionInfo: "\uB808\uC804\uB4DC \uAC01\uC131\uC7AC"
+  PotionRear: "\uD76C\uADC0"
   potinonColor: {r: 0.5810931, g: 0.9811321, b: 0.50445, a: 1}
   potinonEffect: {fileID: 0}
   Acid: 7

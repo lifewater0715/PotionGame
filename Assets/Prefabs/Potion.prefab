@@ -220,6 +220,7 @@ GameObject:
   - component: {fileID: 2071159226886441752}
   - component: {fileID: 653691916061556297}
   - component: {fileID: 8995224156530998847}
+  - component: {fileID: 1204788528922035153}
   m_Layer: 6
   m_Name: Potion
   m_TagString: Potion
@@ -264,7 +265,9 @@ MonoBehaviour:
   potionTrgPos: {fileID: 0}
   DragSpeed: 12.5
   DragAngle: 1.5
+  maxDragAngle: 25
   StopDragForce: 1.5
+  ShakeDetectForce: 0.6
   potionStartPos: {fileID: 0}
   retrunSpeed: 0.24
 --- !u!114 &3483780342789087167
@@ -303,6 +306,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 227a8eef882f364449d705ee9a57a6b0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PotionState
+  potionManager: {fileID: 0}
   potionHeatLv: 0
   potionHeatSpeed: 0
   maxPotionHeatLv: 10
@@ -321,8 +325,15 @@ MonoBehaviour:
   boilAni: {fileID: 2939766231568099386}
   boilAnimator: {fileID: 5873990247634780682}
   boilSpriteRenderer: {fileID: 3073812855937929750}
+  boilPotionRenderer: {fileID: 0}
+  boilPotionMaterial: {fileID: 0}
+  boilTargetMaterialColor: {r: 1, g: 0.65, b: 0.35, a: 1}
+  boilMaterialColorProperty: _GlowColor
+  boilGlowFadeSpeed: 0.35
   minBoilAnimSpeed: 0.5
   maxBoilAnimSpeed: 4
+  potionLiquidRenderer: {fileID: 0}
+  shakeTargetColor: {r: 0.6, g: 1, b: 0.75, a: 1}
   candleObj: {fileID: 0}
   candleLight: {fileID: 0}
   candleMat: {fileID: 0}
@@ -431,6 +442,188 @@ Rigidbody2D:
   m_SleepingMode: 1
   m_CollisionDetection: 0
   m_Constraints: 3
+--- !u!114 &1204788528922035153
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3105289103706778090}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ead719fc2766cd4aba9e7aee27977fc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PotionBottleVisual
+  liquidRenderer: {fileID: 3405223639472345183}
+  bottleRenderer: {fileID: 6386940012280907646}
+  frameRenderer: {fileID: 8873441109280781948}
+  overlayRenderer: {fileID: 7184914873531169007}
+  shadowRenderer: {fileID: 3139793153737403891}
+  liquidAnimator: {fileID: 748846973006067424}
+  boilRenderer: {fileID: 3073812855937929750}
+  styles:
+  - type: 0
+    controller: {fileID: 9100000, guid: bf08bc2d57ec0ea4a8337b6a2820a730, type: 2}
+    liquid:
+    - {fileID: -7504398023917189999, guid: 684e37705e00e234c84e3ad359a72412, type: 3}
+    - {fileID: -4981835774218845911, guid: 684e37705e00e234c84e3ad359a72412, type: 3}
+    - {fileID: -6691639514233633861, guid: 684e37705e00e234c84e3ad359a72412, type: 3}
+    - {fileID: 4494092467184174335, guid: 684e37705e00e234c84e3ad359a72412, type: 3}
+    - {fileID: 7842586797483145745, guid: 684e37705e00e234c84e3ad359a72412, type: 3}
+    - {fileID: -5311969311278742930, guid: 684e37705e00e234c84e3ad359a72412, type: 3}
+    - {fileID: 847164364800003093, guid: 684e37705e00e234c84e3ad359a72412, type: 3}
+    idleIndex: 3
+    bottle:
+    - {fileID: 21300000, guid: aefd95a9d81179a46a83c41861267a63, type: 3}
+    frame:
+    - {fileID: 21300000, guid: b39fd8befe79e0241b3a93331231c1e0, type: 3}
+    overlay:
+    - {fileID: 21300000, guid: 7b31bc67fce06b546a8984d4cdf816a4, type: 3}
+    shadow:
+    - {fileID: 21300000, guid: 145892a95ee8b8e4f8d2d3e9bf6af8eb, type: 3}
+    bottomY: -0.765625
+    boilPosition: {x: 0, y: -0.359375}
+    boilSize: {x: 0.54375005, y: 0.48749998}
+    bodyOffset: {x: 0, y: -0.45}
+    bodyRadius: 0.5
+    neckOffset: {x: 0, y: 0.45}
+    neckSize: {x: 0.5, y: 1}
+  - type: 1
+    controller: {fileID: 22100000, guid: 60442293b81c029489c0ea9c5c45711b, type: 2}
+    liquid:
+    - {fileID: 2897657336628309724, guid: 352b4eb68e63b334598ea148bc834a86, type: 3}
+    - {fileID: 6713889650322490955, guid: 352b4eb68e63b334598ea148bc834a86, type: 3}
+    - {fileID: -925194479839343169, guid: 352b4eb68e63b334598ea148bc834a86, type: 3}
+    - {fileID: 6057580524195556853, guid: 352b4eb68e63b334598ea148bc834a86, type: 3}
+    - {fileID: -3560365594387653951, guid: 352b4eb68e63b334598ea148bc834a86, type: 3}
+    - {fileID: 3326442986157946506, guid: 352b4eb68e63b334598ea148bc834a86, type: 3}
+    idleIndex: 5
+    bottle:
+    - {fileID: 2678145814777935324, guid: 2e6152c7da5eb8341a3873fed531f0b4, type: 3}
+    - {fileID: -8653868160445914907, guid: 2e6152c7da5eb8341a3873fed531f0b4, type: 3}
+    - {fileID: 331363082419412463, guid: 2e6152c7da5eb8341a3873fed531f0b4, type: 3}
+    - {fileID: 880796386369593724, guid: 2e6152c7da5eb8341a3873fed531f0b4, type: 3}
+    - {fileID: -353389282265770767, guid: 2e6152c7da5eb8341a3873fed531f0b4, type: 3}
+    - {fileID: 2678145814777935324, guid: 2e6152c7da5eb8341a3873fed531f0b4, type: 3}
+    frame:
+    - {fileID: 2702613952757415898, guid: 101128b2d71813342af76e4140af8624, type: 3}
+    - {fileID: -4520025129471000858, guid: 101128b2d71813342af76e4140af8624, type: 3}
+    - {fileID: -2865031038228747901, guid: 101128b2d71813342af76e4140af8624, type: 3}
+    - {fileID: 659358360353221607, guid: 101128b2d71813342af76e4140af8624, type: 3}
+    - {fileID: -5982484122495234238, guid: 101128b2d71813342af76e4140af8624, type: 3}
+    - {fileID: 2702613952757415898, guid: 101128b2d71813342af76e4140af8624, type: 3}
+    overlay:
+    - {fileID: 3967835854336891469, guid: f923aaf4848ec6842a2cbd415de31e85, type: 3}
+    - {fileID: -5014897361250215713, guid: f923aaf4848ec6842a2cbd415de31e85, type: 3}
+    - {fileID: -8593006160602431088, guid: f923aaf4848ec6842a2cbd415de31e85, type: 3}
+    - {fileID: -5299624712236420777, guid: f923aaf4848ec6842a2cbd415de31e85, type: 3}
+    - {fileID: 4173222859337678629, guid: f923aaf4848ec6842a2cbd415de31e85, type: 3}
+    - {fileID: -2749937932951733421, guid: f923aaf4848ec6842a2cbd415de31e85, type: 3}
+    shadow:
+    - {fileID: 4093480436322176185, guid: 6cf09ac20ac6cc548b303fe44654884b, type: 3}
+    - {fileID: 358279622, guid: 6cf09ac20ac6cc548b303fe44654884b, type: 3}
+    - {fileID: 1481174297, guid: 6cf09ac20ac6cc548b303fe44654884b, type: 3}
+    - {fileID: -505032383, guid: 6cf09ac20ac6cc548b303fe44654884b, type: 3}
+    - {fileID: -1224270647, guid: 6cf09ac20ac6cc548b303fe44654884b, type: 3}
+    - {fileID: 554412414, guid: 6cf09ac20ac6cc548b303fe44654884b, type: 3}
+    bottomY: -0.984375
+    boilPosition: {x: 0, y: -0.421875}
+    boilSize: {x: 0.61875004, y: 0.69062495}
+    bodyOffset: {x: 0, y: -0.5175}
+    bodyRadius: 0.5203125
+    neckOffset: {x: 0, y: 0.474375}
+    neckSize: {x: 0.5203125, y: 1.336875}
+  - type: 2
+    controller: {fileID: 22100000, guid: f417bb8a32f4c0b4f86b655f96e886b0, type: 2}
+    liquid:
+    - {fileID: 2897657336628309724, guid: 79520da1d86a2e1428c642ba8490a90d, type: 3}
+    - {fileID: 6713889650322490955, guid: 79520da1d86a2e1428c642ba8490a90d, type: 3}
+    - {fileID: -925194479839343169, guid: 79520da1d86a2e1428c642ba8490a90d, type: 3}
+    - {fileID: 6057580524195556853, guid: 79520da1d86a2e1428c642ba8490a90d, type: 3}
+    - {fileID: -3560365594387653951, guid: 79520da1d86a2e1428c642ba8490a90d, type: 3}
+    - {fileID: 3326442986157946506, guid: 79520da1d86a2e1428c642ba8490a90d, type: 3}
+    idleIndex: 5
+    bottle:
+    - {fileID: 8748137520283942891, guid: 63c936a701a2bc744a2b486da576e724, type: 3}
+    - {fileID: -4059612051614642806, guid: 63c936a701a2bc744a2b486da576e724, type: 3}
+    - {fileID: -8124707849011787144, guid: 63c936a701a2bc744a2b486da576e724, type: 3}
+    - {fileID: -6231824784570261331, guid: 63c936a701a2bc744a2b486da576e724, type: 3}
+    - {fileID: 2599987478491636592, guid: 63c936a701a2bc744a2b486da576e724, type: 3}
+    - {fileID: 8748137520283942891, guid: 63c936a701a2bc744a2b486da576e724, type: 3}
+    frame:
+    - {fileID: 5902438798028663881, guid: 42a24f668459ddb4aa21d5617b9c60b8, type: 3}
+    - {fileID: 1184969887020028121, guid: 42a24f668459ddb4aa21d5617b9c60b8, type: 3}
+    - {fileID: -6412028583997680826, guid: 42a24f668459ddb4aa21d5617b9c60b8, type: 3}
+    - {fileID: 2994612680180262157, guid: 42a24f668459ddb4aa21d5617b9c60b8, type: 3}
+    - {fileID: -8460348314885792753, guid: 42a24f668459ddb4aa21d5617b9c60b8, type: 3}
+    - {fileID: 5902438798028663881, guid: 42a24f668459ddb4aa21d5617b9c60b8, type: 3}
+    overlay:
+    - {fileID: 3967835854336891469, guid: a11fb7b57996fd7429a14c263a961bbf, type: 3}
+    - {fileID: -5014897361250215713, guid: a11fb7b57996fd7429a14c263a961bbf, type: 3}
+    - {fileID: -8593006160602431088, guid: a11fb7b57996fd7429a14c263a961bbf, type: 3}
+    - {fileID: -5299624712236420777, guid: a11fb7b57996fd7429a14c263a961bbf, type: 3}
+    - {fileID: 4173222859337678629, guid: a11fb7b57996fd7429a14c263a961bbf, type: 3}
+    - {fileID: -2749937932951733421, guid: a11fb7b57996fd7429a14c263a961bbf, type: 3}
+    shadow:
+    - {fileID: 4093480436322176185, guid: ff27495332a8769449fd791ea6bbe88f, type: 3}
+    - {fileID: 1725929080, guid: ff27495332a8769449fd791ea6bbe88f, type: 3}
+    - {fileID: -865972504, guid: ff27495332a8769449fd791ea6bbe88f, type: 3}
+    - {fileID: -1779810124, guid: ff27495332a8769449fd791ea6bbe88f, type: 3}
+    - {fileID: -1747777534, guid: ff27495332a8769449fd791ea6bbe88f, type: 3}
+    - {fileID: 1327455332, guid: ff27495332a8769449fd791ea6bbe88f, type: 3}
+    bottomY: -0.890625
+    boilPosition: {x: 0, y: -0.421875}
+    boilSize: {x: 0.61875004, y: 0.56874996}
+    bodyOffset: {x: 0, y: -0.4725}
+    bodyRadius: 0.5203125
+    neckOffset: {x: 0, y: 0.433125}
+    neckSize: {x: 0.5203125, y: 1.220625}
+  - type: 3
+    controller: {fileID: 22100000, guid: 72dee845eb1fc0e48821d44241a8320b, type: 2}
+    liquid:
+    - {fileID: -1289307901251581108, guid: 660c8994a05f91d4ebaa952b1c941f83, type: 3}
+    - {fileID: 209889400628079485, guid: 660c8994a05f91d4ebaa952b1c941f83, type: 3}
+    - {fileID: -8305997297411077646, guid: 660c8994a05f91d4ebaa952b1c941f83, type: 3}
+    - {fileID: 6260839390457361246, guid: 660c8994a05f91d4ebaa952b1c941f83, type: 3}
+    - {fileID: -8973703927515881517, guid: 660c8994a05f91d4ebaa952b1c941f83, type: 3}
+    - {fileID: -5870498534899117497, guid: 660c8994a05f91d4ebaa952b1c941f83, type: 3}
+    idleIndex: 5
+    bottle:
+    - {fileID: 2678145814777935324, guid: 693889bb766d7464f91a62f026b669c5, type: 3}
+    - {fileID: -8653868160445914907, guid: 693889bb766d7464f91a62f026b669c5, type: 3}
+    - {fileID: 331363082419412463, guid: 693889bb766d7464f91a62f026b669c5, type: 3}
+    - {fileID: 880796386369593724, guid: 693889bb766d7464f91a62f026b669c5, type: 3}
+    - {fileID: -353389282265770767, guid: 693889bb766d7464f91a62f026b669c5, type: 3}
+    - {fileID: 2678145814777935324, guid: 693889bb766d7464f91a62f026b669c5, type: 3}
+    frame:
+    - {fileID: 1238989544666868050, guid: 41a8c4ea3487ecd4780b56f9de1956cd, type: 3}
+    - {fileID: -7495041752641385765, guid: 41a8c4ea3487ecd4780b56f9de1956cd, type: 3}
+    - {fileID: 6758969492836969122, guid: 41a8c4ea3487ecd4780b56f9de1956cd, type: 3}
+    - {fileID: -2427499913417694198, guid: 41a8c4ea3487ecd4780b56f9de1956cd, type: 3}
+    - {fileID: -2791781955627221804, guid: 41a8c4ea3487ecd4780b56f9de1956cd, type: 3}
+    - {fileID: 1238989544666868050, guid: 41a8c4ea3487ecd4780b56f9de1956cd, type: 3}
+    overlay:
+    - {fileID: 3967835854336891469, guid: 2cfa9321d14530f4fbaad76446e9c174, type: 3}
+    - {fileID: -5014897361250215713, guid: 2cfa9321d14530f4fbaad76446e9c174, type: 3}
+    - {fileID: -8593006160602431088, guid: 2cfa9321d14530f4fbaad76446e9c174, type: 3}
+    - {fileID: -5299624712236420777, guid: 2cfa9321d14530f4fbaad76446e9c174, type: 3}
+    - {fileID: 4173222859337678629, guid: 2cfa9321d14530f4fbaad76446e9c174, type: 3}
+    - {fileID: -2749937932951733421, guid: 2cfa9321d14530f4fbaad76446e9c174, type: 3}
+    shadow:
+    - {fileID: 4093480436322176185, guid: f3a4163a30133d54484b8aff6409015e, type: 3}
+    - {fileID: -6472874401326232, guid: f3a4163a30133d54484b8aff6409015e, type: 3}
+    - {fileID: -2578634290482498685, guid: f3a4163a30133d54484b8aff6409015e, type: 3}
+    - {fileID: -2452145078486519950, guid: f3a4163a30133d54484b8aff6409015e, type: 3}
+    - {fileID: -914827505574848917, guid: f3a4163a30133d54484b8aff6409015e, type: 3}
+    - {fileID: 306969897189985313, guid: f3a4163a30133d54484b8aff6409015e, type: 3}
+    bottomY: -1.046875
+    boilPosition: {x: 0, y: -0.515625}
+    boilSize: {x: 0.54375005, y: 0.69062495}
+    bodyOffset: {x: 0, y: -0.5475}
+    bodyRadius: 0.4921875
+    neckOffset: {x: 0, y: 0.501875}
+    neckSize: {x: 0.4921875, y: 1.4143751}
+  currentType: 0
 --- !u!1 &3625250032555527071
 GameObject:
   m_ObjectHideFlags: 0

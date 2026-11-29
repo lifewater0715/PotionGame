@@ -74,6 +74,17 @@ public class PotionManager : MonoBehaviour
         }
 
         potionData.InputRndomData(IsRandomInfo,IsRandomImg,IsRandomType);
+        PotionBottleVisual bottleVisual = GetComponent<PotionBottleVisual>();
+        if (bottleVisual != null)
+        {
+            PotionBottleType bottleType = potionData.BottleType;
+            if (IsRandomImg)
+            {
+                bottleType = bottleVisual.GetRandomType();
+            }
+
+            bottleVisual.Apply(bottleType);
+        }
         GetData();
         ApplyPotionColor();
     }

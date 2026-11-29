@@ -1,11 +1,9 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class PotionClicker : MonoBehaviour
 {
-    private GameObject potion;
-    private RaycastHit2D rayHitTrg;
-
     [Header("선택 타겟(수정 금지)")]
     [SerializeField] private GameObject ClickTrg;
     [SerializeField] private GameObject potionTrgPos;
@@ -13,6 +11,7 @@ public class PotionClicker : MonoBehaviour
     [SerializeField] private float DragSpeed;
     [Header("포션 이동 기울기 보정값")]
     [SerializeField] private float DragAngle;
+    [SerializeField] private float maxDragAngle = 25f;
     [Header("포션 이동 움직임 정지 관측값")]
     [SerializeField] private float StopDragForce;
     [Header("포션 흔들기 판정값")]
@@ -22,205 +21,265 @@ public class PotionClicker : MonoBehaviour
     [Header("포션 복귀 시간")]
     [SerializeField] private float retrunSpeed;
 
-    private Animator potionAnimator;
-    private bool potionAnimatorIsRight;
-    private bool potionAnimatorIsLeft;
-    private float potionAnimatorStopSpeed;
-
     private PotionState potionState;
+    private PotionBottleVisual bottleVisual;
+    private Animator potionAnimator;
+    private Coroutine returnRoutine;
+    private Vector3 dragOffset;
+    private readonly Dictionary<Collider2D, int> boilerContacts = new Dictionary<Collider2D, int>();
+    private readonly Dictionary<Collider2D, int> candleContacts = new Dictionary<Collider2D, int>();
 
-    void Start()
+    private void Awake()
     {
+        potionState = GetComponent<PotionState>();
+        bottleVisual = GetComponent<PotionBottleVisual>();
+        Transform liquid = transform.Find("Potion_Liquid");
+        if (liquid != null)
+        {
+            potionAnimator = liquid.GetComponent<Animator>();
+        }
+
         potionTrgPos = potionStartPos;
     }
 
-    void Update()
+    private void Update()
     {
-        if (Input.GetMouseButtonDown(0))
+        if (Input.GetMouseButtonDown(0) && Camera.main != null)
         {
-            Vector2 mousPos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
-            rayHitTrg = Physics2D.Raycast(mousPos, Vector2.zero, 1, LayerMask.GetMask("Potion"));
-
-            if (rayHitTrg)
+            Vector3 pointer = GetPointerPosition();
+            RaycastHit2D hit = Physics2D.Raycast(pointer, Vector2.zero, 1f, LayerMask.GetMask("Potion"));
+            if (hit.collider != null && hit.collider.gameObject == gameObject)
             {
-                ClickTrg = rayHitTrg.collider.gameObject;
-
-                if (ClickTrg.tag == "Potion")
+                if (returnRoutine != null)
                 {
-                    Cursor.visible = false;
-                    potionState = ClickTrg.GetComponent<PotionState>();
-
-                    Debug.Log("감지된 레이어: " + LayerMask.LayerToName(ClickTrg.gameObject.layer));
-                    //Debug.Log("포션 선택됨");
+                    StopCoroutine(returnRoutine);
+                    returnRoutine = null;
                 }
+
+                ClickTrg = gameObject;
+                dragOffset = transform.position - pointer;
+                Cursor.visible = false;
             }
         }
 
-        if (Input.GetMouseButton(0))
+        if (Input.GetMouseButton(0) && ClickTrg != null)
         {
-            if (ClickTrg != null)
+            DragPotion();
+        }
+
+        if (Input.GetMouseButtonUp(0) && ClickTrg != null)
+        {
+            ClickTrg = null;
+            Cursor.visible = true;
+            UpdatePotionShakeState(0f);
+            if (potionTrgPos != null)
             {
-                PotionClick();
+                Vector3 target = GetRestPosition(potionTrgPos.transform.position);
+                returnRoutine = StartCoroutine(ReturnPotion(target));
             }
-            //Debug.Log("포션 이동중");
-        }
-
-        if (Input.GetMouseButtonUp(0))
-        {
-            if (ClickTrg != null)
-            {
-                PotionDrop();
-            }
-            //Debug.Log("포션 내려놓음");
         }
     }
 
-    private void PotionClick()
+    private Vector3 GetPointerPosition()
     {
-        Vector2 mousPos = Camera.main.ScreenToWorldPoint(Input.mousePosition);
-
-        Vector2 lastPosition = ClickTrg.transform.position;
-
-        ClickTrg.transform.position = Vector2.Lerp(ClickTrg.transform.position, mousPos, DragSpeed * Time.deltaTime);
-
-        Vector2 currentPosition = ClickTrg.transform.position;
-
-        float moveVelocity = (currentPosition.x - lastPosition.x) / Time.deltaTime;
-        float moveSpeed = GetMoveSpeed(lastPosition, currentPosition);
-        //Debug.Log("MoveVlocity = " + moveVelocity);
-
-        potionAnimator = ClickTrg.transform.GetChild(1).GetComponent<Animator>();
-
-        PotionAcceleration(moveVelocity,ClickTrg);
-        PotionAnimtion(moveVelocity, ClickTrg);
-        UpdatePotionShakeState(moveSpeed);
+        Vector3 position = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+        position.z = transform.position.z;
+        return position;
     }
 
-    private void PotionAcceleration(float moveVelocity, GameObject moveTrg)
+    private void DragPotion()
     {
-        Vector3 potionForceAngle = new Vector3(0, 0, moveTrg.transform.rotation.z + (moveVelocity * -DragAngle));
-        moveTrg.transform.rotation = Quaternion.Slerp(moveTrg.transform.rotation, Quaternion.Euler(potionForceAngle), DragSpeed * Time.deltaTime);
-    }
-
-    private void PotionDrop()
-    {
-        Cursor.visible = true;
-        UpdatePotionShakeState(0f);
-
-        StartCoroutine(RetrunPotion(retrunSpeed, ClickTrg.transform.position, potionTrgPos.transform.position, ClickTrg));
-        ClickTrg = null;
-
-    }
-
-    private void PotionAnimtion(float moveVlocity, GameObject moveTrg)
-    {
-        if (moveVlocity > 0f)
-        {
-            potionAnimator.SetBool("IsMoveEnd", false);
-
-            potionAnimator.SetBool("IsRight", true);
-            potionAnimator.SetBool("IsLeft", false);
-        }
-
-        if (moveVlocity < 0f)
-        {
-            potionAnimator.SetBool("IsMoveEnd", false);
-
-            potionAnimator.SetBool("IsRight", false);
-            potionAnimator.SetBool("IsLeft", true);
-        }
-
-        if (moveVlocity < StopDragForce && moveVlocity > -StopDragForce)
-        {
-            potionAnimator.SetBool("IsMoveEnd", true);
-            potionAnimator.SetBool("IsRight", false);
-            potionAnimator.SetBool("IsLeft", false);
-            ResetPotionAngle(moveTrg);
-        }
-    }
-
-    private void ResetPotionAngle(GameObject moveTrg)
-    {
-        moveTrg.transform.rotation = Quaternion.Slerp(
-            moveTrg.transform.rotation,
-            Quaternion.Euler(Vector3.zero),
-            DragSpeed * Time.deltaTime
-        );
-    }
-
-    IEnumerator RetrunPotion(float retruntime, Vector3 startpos, Vector3 targetpos, GameObject moveTrg)
-    {
-        float timestack = 0f;
-        potionAnimator = moveTrg.transform.GetChild(1).GetComponent<Animator>();
-
-        while (timestack < retruntime+0.2f)
-        {
-            timestack += Time.deltaTime;
-
-            Vector2 lastPosition = moveTrg.transform.position;
-
-            moveTrg.transform.position = Vector3.Lerp(startpos, targetpos, Mathf.Clamp01(timestack / retruntime));
-            ResetPotionAngle(moveTrg);
-
-            Vector2 currentPosition = moveTrg.transform.position;
-
-            float moveVelocity = (currentPosition.x - lastPosition.x) / Time.deltaTime;
-            float moveSpeed = GetMoveSpeed(lastPosition, currentPosition);
-
-            PotionAcceleration(moveVelocity,moveTrg);
-            PotionAnimtion(moveVelocity, moveTrg);
-            UpdatePotionShakeState(moveSpeed);
-
-            yield return null;
-        }
-
-        UpdatePotionShakeState(0f);
-        transform.position = targetpos;
-    }
-
-    private float GetMoveSpeed(Vector2 lastPosition, Vector2 currentPosition)
-    {
-        return Vector2.Distance(currentPosition, lastPosition) / Time.deltaTime;
-    }
-
-    private void UpdatePotionShakeState(float moveSpeed)
-    {
-        if (potionState == null)
+        if (Camera.main == null)
         {
             return;
         }
 
-        potionState.PotionMixing(moveSpeed >= ShakeDetectForce);
+        Vector3 previous = transform.position;
+        Vector3 target = GetPointerPosition() + dragOffset;
+        transform.position = Vector3.Lerp(previous, target, DragSpeed * Time.deltaTime);
+        UpdateMovement(previous);
+    }
+
+    private void UpdateMovement(Vector3 previous)
+    {
+        float velocity = 0f;
+        float speed = 0f;
+        if (Time.deltaTime > Mathf.Epsilon)
+        {
+            velocity = (transform.position.x - previous.x) / Time.deltaTime;
+            speed = Vector2.Distance(previous, transform.position) / Time.deltaTime;
+        }
+
+        float angle = Mathf.Clamp(-velocity * DragAngle, -maxDragAngle, maxDragAngle);
+        transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.Euler(0f, 0f, angle), DragSpeed * Time.deltaTime);
+        UpdateLiquidAnimation(velocity);
+        UpdatePotionShakeState(speed);
+    }
+
+    private void UpdateLiquidAnimation(float velocity)
+    {
+        if (potionAnimator == null)
+        {
+            return;
+        }
+
+        bool moving = Mathf.Abs(velocity) > StopDragForce;
+        potionAnimator.SetBool("IsMoveEnd", !moving);
+        potionAnimator.SetBool("IsRight", moving && velocity > 0f);
+        potionAnimator.SetBool("IsLeft", moving && velocity < 0f);
+    }
+
+    private IEnumerator ReturnPotion(Vector3 target)
+    {
+        Vector3 start = transform.position;
+        Quaternion startRotation = transform.rotation;
+        float elapsed = 0f;
+        while (elapsed < retrunSpeed)
+        {
+            elapsed += Time.deltaTime;
+            float progress = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(elapsed / retrunSpeed));
+            Vector3 previous = transform.position;
+            transform.position = Vector3.Lerp(start, target, progress);
+            transform.rotation = Quaternion.Slerp(startRotation, Quaternion.identity, progress);
+            float velocity = 0f;
+            if (Time.deltaTime > Mathf.Epsilon)
+            {
+                velocity = (transform.position.x - previous.x) / Time.deltaTime;
+            }
+
+            UpdateLiquidAnimation(velocity);
+            yield return null;
+        }
+
+        transform.position = target;
+        transform.rotation = Quaternion.identity;
+        UpdateLiquidAnimation(0f);
+        UpdatePotionShakeState(0f);
+        returnRoutine = null;
+    }
+
+    public Vector3 GetRestPosition(Vector3 referencePosition)
+    {
+        if (bottleVisual != null)
+        {
+            referencePosition = bottleVisual.GetRestPosition(referencePosition);
+        }
+
+        referencePosition.z = transform.position.z;
+        return referencePosition;
+    }
+
+    private void UpdatePotionShakeState(float speed)
+    {
+        if (potionState != null)
+        {
+            potionState.PotionMixing(speed >= ShakeDetectForce);
+        }
     }
 
     private void OnTriggerEnter2D(Collider2D other)
     {
-
-        if (other.gameObject.tag == "Boil")
+        if (other.CompareTag("Boil"))
         {
-            potionTrgPos = other.transform.GetChild(0).gameObject;
-            potionState.PotionHeating(true);
-            
+            AddContact(boilerContacts, other);
+        }
+        else if (other.CompareTag("Heat"))
+        {
+            AddContact(candleContacts, other);
+        }
+        else
+        {
+            return;
         }
 
-        else if (other.gameObject.tag == "Heat")
-        {
-            potionState.PotionFireing(true);
-        }
-
-        else if (other.gameObject.tag == null)
-        {
-        }
+        UpdateInteractionState();
     }
 
     private void OnTriggerExit2D(Collider2D other)
     {
-        potionTrgPos = potionStartPos;
+        if (other.CompareTag("Boil"))
+        {
+            RemoveContact(boilerContacts, other);
+        }
+        else if (other.CompareTag("Heat"))
+        {
+            RemoveContact(candleContacts, other);
+        }
+        else
+        {
+            return;
+        }
 
-        potionState.PotionHeating(false);
-        potionState.PotionMixing (false);
-        potionState.PotionFireing(false);
-        potionState.PotionZooming(false);
-        potionState.PotionAciding(false);
+        UpdateInteractionState();
+    }
+
+    private static void AddContact(Dictionary<Collider2D, int> contacts, Collider2D other)
+    {
+        int count;
+        contacts.TryGetValue(other, out count);
+        contacts[other] = count + 1;
+    }
+
+    private static void RemoveContact(Dictionary<Collider2D, int> contacts, Collider2D other)
+    {
+        int count;
+        if (!contacts.TryGetValue(other, out count))
+        {
+            return;
+        }
+
+        if (count <= 1)
+        {
+            contacts.Remove(other);
+            return;
+        }
+
+        contacts[other] = count - 1;
+    }
+
+    private void UpdateInteractionState()
+    {
+        potionTrgPos = potionStartPos;
+        foreach (Collider2D boiler in boilerContacts.Keys)
+        {
+            if (boiler != null && boiler.transform.childCount > 0)
+            {
+                potionTrgPos = boiler.transform.GetChild(0).gameObject;
+                break;
+            }
+        }
+
+        if (potionState != null)
+        {
+            potionState.PotionHeating(boilerContacts.Count > 0);
+            potionState.PotionFireing(candleContacts.Count > 0);
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (ClickTrg != null)
+        {
+            Cursor.visible = true;
+        }
+
+        ClickTrg = null;
+        if (returnRoutine != null)
+        {
+            StopCoroutine(returnRoutine);
+            returnRoutine = null;
+        }
+
+        boilerContacts.Clear();
+        candleContacts.Clear();
+        potionTrgPos = potionStartPos;
+        if (potionState != null)
+        {
+            potionState.PotionHeating(false);
+            potionState.PotionMixing(false);
+            potionState.PotionFireing(false);
+            potionState.PotionZooming(false);
+            potionState.PotionAciding(false);
+        }
     }
 }

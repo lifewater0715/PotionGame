@@ -129,13 +129,32 @@ public class NPCController : MonoBehaviour
             return;
         }
 
-        Vector3 spawnPosition = potionSpawnPoint != null ? potionSpawnPoint.position : transform.position;
-        potionObject.transform.position = spawnPosition;
+        Transform spawnPoint = transform;
+        if (potionSpawnPoint != null)
+        {
+            spawnPoint = potionSpawnPoint;
+        }
+
         potionObject.SetActive(true);
+        Vector3 spawnPosition = GetPotionPosition(spawnPoint);
+        potionObject.transform.position = spawnPosition;
         potionMoveStart = potionObject.transform.position;
         potionMoveProgress = 0f;
         isPotionMoving = true;
         hasSpawnedPotion = true;
+    }
+
+    private Vector3 GetPotionPosition(Transform point)
+    {
+        Vector3 position = point.position;
+        PotionClicker clicker = potionObject.GetComponent<PotionClicker>();
+        if (clicker != null)
+        {
+            return clicker.GetRestPosition(position);
+        }
+
+        position.z = potionObject.transform.position.z;
+        return position;
     }
 
     private void MoveSpawnedPotion()
@@ -147,7 +166,7 @@ public class NPCController : MonoBehaviour
 
         if (potionMoveDuration <= 0f)
         {
-            potionObject.transform.position = potionStartPos.position;
+            potionObject.transform.position = GetPotionPosition(potionStartPos);
             isPotionMoving = false;
             return;
         }
@@ -156,7 +175,7 @@ public class NPCController : MonoBehaviour
         float moveT = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(potionMoveProgress));
         potionObject.transform.position = Vector3.Lerp(
             potionMoveStart,
-            potionStartPos.position,
+            GetPotionPosition(potionStartPos),
             moveT
         );
 
@@ -165,7 +184,7 @@ public class NPCController : MonoBehaviour
             return;
         }
 
-        potionObject.transform.position = potionStartPos.position;
+        potionObject.transform.position = GetPotionPosition(potionStartPos);
         isPotionMoving = false;
     }
 

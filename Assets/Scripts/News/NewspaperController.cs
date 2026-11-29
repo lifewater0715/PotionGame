@@ -29,9 +29,10 @@ public class NewspaperController : MonoBehaviour
             canvasGroup = newspaperPanel.AddComponent<CanvasGroup>();
 
         newspaperPanel.SetActive(true);
-        canvasGroup.alpha = 0f;
-        canvasGroup.interactable = false;
-        canvasGroup.blocksRaycasts = false;
+        canvasGroup.alpha = 1f;
+        canvasGroup.interactable = true;
+        canvasGroup.blocksRaycasts = true;
+        IsOpen = true;
     }
 
     public void Open()

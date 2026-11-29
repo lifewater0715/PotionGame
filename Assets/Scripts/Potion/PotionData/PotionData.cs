@@ -12,6 +12,7 @@ public class PotionData : ScriptableObject
     public string PotionRear; //nomal,epic,legund
 
     [Header ("포션 외형")]
+    public PotionBottleType BottleType;
     public Color potinonColor;
     public GameObject potinonEffect;
 
