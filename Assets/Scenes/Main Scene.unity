@@ -350,8 +350,8 @@ Transform:
   m_GameObject: {fileID: 214307677}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: -627.8092, y: 1.05, z: 935.741}
-  m_LocalScale: {x: 3.5, y: 3.5, z: 3.5}
+  m_LocalPosition: {x: -628.07, y: 1.05, z: 934.66}
+  m_LocalScale: {x: 2, y: 2, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 549047180}
@@ -382,8 +382,8 @@ Transform:
   m_GameObject: {fileID: 292868977}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 1, w: 0}
-  m_LocalPosition: {x: -624.8092, y: 1.05, z: 934.5451}
-  m_LocalScale: {x: 3.5, y: 3.5, z: 3.5}
+  m_LocalPosition: {x: -624.57, y: 1.05, z: 934.5451}
+  m_LocalScale: {x: 2, y: 2, z: 2}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 549047180}
@@ -459,7 +459,7 @@ GameObject:
   - component: {fileID: 351720661}
   - component: {fileID: 351720660}
   m_Layer: 5
-  m_Name: Text MainTitle 02
+  m_Name: Text MainTitleKR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2546,7 +2546,7 @@ MonoBehaviour:
           m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
           m_IntArgument: 0
           m_FloatArgument: 0
-          m_StringArgument: GameScene
+          m_StringArgument: StoryScene
           m_BoolArgument: 0
         m_CallState: 2
 --- !u!114 &1796967488
@@ -3200,7 +3200,7 @@ GameObject:
   - component: {fileID: 2108102927}
   - component: {fileID: 2108102926}
   m_Layer: 5
-  m_Name: Text MainTitle 01
+  m_Name: Text MainTitleEN
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
